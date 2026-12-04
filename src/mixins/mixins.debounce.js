@@ -24,9 +24,17 @@
           return $q.when(null).then(later);
         }
 
+        var pending = $q.defer();
         timeout = $timeout(later, wait, invokeApply);
+        // A superseded call stays pending instead of rejecting with
+        // "canceled", which AngularJS logs as an unhandled rejection.
+        timeout.then(pending.resolve, function (reason) {
+          if (reason !== 'canceled') {
+            pending.reject(reason);
+          }
+        });
 
-        return timeout;
+        return pending.promise;
 
         function later() {
           timeout = null;
