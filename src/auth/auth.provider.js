@@ -179,7 +179,7 @@
       function setApiKey(key) {
         return $keys
           .one('current')
-          .get({ key: key })
+          .get({}, { Authorization: 'Bearer ' + key })
           .then(handleResponse)
           ;
       }
