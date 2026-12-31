@@ -184,23 +184,28 @@
         Alert[type](message.text);
       }
 
+      /**
+       * Send the API Key in a request header, so that it is not part of the
+       * URL. A request that names its own key (signing in with a key) keeps
+       * that one.
+       */
       function apiRequestAddApiKey(
         element,
         operation,
         what,
         url,
-        headers,
-        params
+        headers
       ) {
-        params = _.assign(
-          {
-            key: getApiKey(),
-          },
-          params
-        );
+        var key = getApiKey();
+
+        if (!key || (headers && headers.Authorization)) {
+          return {};
+        }
 
         return {
-          params: params,
+          headers: _.assign({}, headers, {
+            Authorization: "Bearer " + key,
+          }),
         };
       }
 
